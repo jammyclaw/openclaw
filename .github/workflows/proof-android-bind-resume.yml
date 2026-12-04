@@ -1,0 +1,25 @@
+name: proof android bind resume
+on:
+  push:
+    branches: [proof/android-bind-resume]
+permissions:
+  contents: read
+jobs:
+  repro:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Run repro + the real test class (third-party flavor)
+        working-directory: apps/android
+        run: |
+          ./gradlew --no-daemon :app:testThirdPartyDebugUnitTest \
+            --tests 'ai.openclaw.app.ProviderBindResumeRepro' \
+            --tests 'ai.openclaw.app.ProviderAuthControllerTest' -i 2>&1 | grep -E "REPRO|ProviderAuthControllerTest >|tests completed|BUILD|FAILED|Required value" || true
