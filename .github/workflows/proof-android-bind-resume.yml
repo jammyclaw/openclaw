@@ -20,6 +20,10 @@ jobs:
       - name: Run repro + the real test class (third-party flavor)
         working-directory: apps/android
         run: |
+          set +e
           ./gradlew --no-daemon :app:testThirdPartyDebugUnitTest \
             --tests 'ai.openclaw.app.ProviderBindResumeRepro' \
-            --tests 'ai.openclaw.app.ProviderAuthControllerTest' -i 2>&1 | grep -E "REPRO|ProviderAuthControllerTest >|tests completed|BUILD|FAILED|Required value" || true
+            --tests 'ai.openclaw.app.ProviderAuthControllerTest' -i > gradle.log 2>&1
+          echo "gradle exit=$?"
+          grep -E "REPRO|ProviderAuthControllerTest >|tests completed|BUILD|Required value" gradle.log
+          grep -A25 "What went wrong" gradle.log | head -60
